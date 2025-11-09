@@ -1,5 +1,10 @@
 package org.example.infra.result;
 
+import io.javalin.openapi.*;
+
+@OpenApiByFields(
+
+)
 public class BaseResult<T> {
 
 //    public final int SUCC_CODE = 0;

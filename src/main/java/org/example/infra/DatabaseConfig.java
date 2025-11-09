@@ -13,6 +13,31 @@ public class DatabaseConfig {
     private static Jdbi jdbi;
     private static String dbType;
 
+    private static void initializeDatabase(Jdbi jdbi) {
+        jdbi.useHandle(handle -> {
+            handle.execute("""
+                        CREATE TABLE users (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            username VARCHAR(50) UNIQUE NOT NULL,
+                            password VARCHAR(100) NOT NULL,
+                            email VARCHAR(100),
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """);
+
+            handle.execute("""
+                        CREATE TABLE user_tokens (
+                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                            user_id BIGINT NOT NULL,
+                            token VARCHAR(36) UNIQUE NOT NULL,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            expires_at TIMESTAMP NOT NULL,
+                            is_active BOOLEAN DEFAULT TRUE
+                        )
+                    """);
+        });
+    }
+
     public static void initialize(Properties props) {
 //        Properties props = loadProperties();
         dbType = props.getProperty("database.type", "h2");
@@ -38,6 +63,7 @@ public class DatabaseConfig {
                                 context.getElapsedTime(ChronoUnit.MILLIS));
                     }
                 });
+        initializeDatabase(jdbi);
 
     }
 
